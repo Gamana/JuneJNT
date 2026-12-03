@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Job Notification | Jobify</title>
+        {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <h2>Update Job Notification</h2>
+    <p>
+        Modify hiring criteria, deadlines, and descriptions for
+        <strong>{{ job.job_title }}</strong>
+    </p>
+    <form action="{% url 'update_job' job.id %}" method="post">
+        {% csrf_token %}
+        <label for="job_title">Job Title</label>
+        <input type="text" id="job_title" name="job_title"
+               value="{{ job.job_title }}" required>
+        <br><br>
+        <label for="company_name">Company Name</label>
+        <input type="text" id="company_name" name="company_name"
+               value="{{ job.company_name }}" required>
+        <br><br>
+        <label for="job_role">Job Role</label>
+        <input type="text" id="job_role" name="job_role"
+               value="{{ job.job_role }}" required>
+        <br><br>
+        <label for="employment_type">Employment Type</label>
+        <select id="employment_type" name="employment_type" required>
+            <option value="Full-Time" {% if job.employment_type == 'Full-Time' %}selected{% endif %}>Full-Time</option>
+            <option value="Part-Time" {% if job.employment_type == 'Part-Time' %}selected{% endif %}>Part-Time</option>
+            <option value="Internship" {% if job.employment_type == 'Internship' %}selected{% endif %}>Internship</option>
+        </select>
+        <br><br>
+        <label for="experience_required">Experience Required</label>
+        <input type="text" id="experience_required" name="experience_required"
+               value="{{ job.experience_required }}" required>
+        <br><br>
+        <label for="job_location">Job Location</label>
+        <input type="text" id="job_location" name="job_location"
+               value="{{ job.job_location }}" required>
+        <br><br>
+        <label for="salary_package">Salary / Package</label>
+        <input type="text" id="salary_package" name="salary_package"
+               value="{{ job.salary_package }}" required>
+        <br><br>
+        <label for="number_of_openings">Number of Openings</label>
+        <input type="number" id="number_of_openings"
+               name="number_of_openings" min="1"
+               value="{{ job.number_of_openings }}" required>
+        <br><br>
+        <label for="application_deadline">Application Deadline</label>
+        <input type="date" id="application_deadline"
+               name="application_deadline"
+               value="{{ job.application_deadline|date:'Y-m-d' }}">
+        <br><br>
+        <label for="job_status">Job Status</label>
+        <select id="job_status" name="job_status" required>
+            <option value="Active" {% if job.job_status == 'Active' %}selected{% endif %}>Active</option>
+            <option value="Closed" {% if job.job_status == 'Closed' %}selected{% endif %}>Closed</option>
+        </select>
+        <br><br>
+        <label for="required_skills">Required Skills</label>
+        <input type="text" id="required_skills" name="required_skills"
+               value="{{ job.required_skills }}" required>
+        <br><br>
+        <label for="apply_link">Apply Link</label>
+        <input type="url" id="apply_link" name="apply_link"
+               value="{{ job.apply_link }}" required>
+        <br><br>
+        <label for="company_logo">Company Logo / Banner URL</label>
+        <input type="url" id="company_logo" name="company_logo"
+               value="{{ job.company_logo }}">
+        <br><br>
+        <label for="job_description">Job Description</label>
+        <textarea id="job_description" name="job_description"
+                  rows="5" required>{{ job.job_description }}</textarea>
+        <br><br>
+        <button type="submit">Save Changes</button>
+    </form>
+    <br>
+    <a href="#">Back to Manage Jobs</a>
+    <a href="#">Admin Dashboard</a>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Job Notifications | Jobify</title>
+        {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <h2>Manage Posted Job Notifications</h2>
+    <p>
+        Admin panel to view, update, delete, and inspect
+        all posted job notifications.
+    </p>
+    <div style="margin-bottom: 20px;">
+        <a href="{% url 'open_add_job' %}">POST NEW JOB</a>
+        <a href="{% url 'admin_home' %}">ADMIN DASHBOARD</a>
+        <a href="{% url 'signout' %}">LOG OUT</a>
+    </div>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Job Title & Company</th>
+                <th>Logo</th>
+                <th>Role & Skills</th>
+                <th>Location & Type</th>
+                <th>Experience & Openings</th>
+                <th>Salary Package</th>
+                <th>Deadline & Status</th>
+                <th>Operations</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for job in jobList %}
+                <tr>
+                    <td>
+                        <strong>{{ job.job_title }}</strong><br>
+                        <span>{{ job.company_name }}</span>
+                    </td>
+                    <td>
+                        {% if job.company_logo %}
+                            <img
+                                src="{{ job.company_logo }}"
+                                class="logo-thumb"
+                                alt="{{ job.company_name }} logo"
+                                width="50"
+                            >
+                        {% else %}
+                            No Logo
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ job.job_role }}</strong><br>
+                        <small>
+                            Skills: {{ job.required_skills|truncatechars:45 }}
+                        </small>
+                    </td>
+                    <td>
+                        {{ job.job_location }}<br>
+                        <span>{{ job.employment_type }}</span>
+                    </td>
+                    <td>
+                        {{ job.experience_required }}<br>
+                        <small>
+                            {{ job.number_of_openings }}
+                            opening{{ job.number_of_openings|pluralize }}
+                        </small>
+                    </td>
+                    <td>
+                        <strong>{{ job.salary_package }}</strong>
+                    </td>
+                    <td>
+                        <small>
+                            {{ job.application_deadline|default:"Ongoing" }}
+                        </small>
+                        <br>
+                        <span>{{ job.job_status }}</span>
+                    </td>
+                    <td style="white-space: nowrap;">
+                        <a href="{% url 'open_update_job' job.id %}" class="btn">Update Job</a>
+                        <br>
+                        <a href="{% url 'delete_job' job.id %}">Delete Job</a>
+                        <br>
+                        <a href="#">View / Manage</a>
+                    </td>
+                </tr>
+            {% empty %}
+
+                <tr>
+                    <td colspan="8">
+                        No job notifications posted yet.
+                        <a href="#">Post the first job!</a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>
