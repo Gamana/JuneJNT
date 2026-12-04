@@ -23,4 +23,7 @@ urlpatterns = [
     path('job_details/<int:job_id>/<str:username>/', views.job_details, name="job_details"),
     path('save_job/<int:job_id>/<str:username>/', views.save_job, name="save_job"),
     path('saved_jobs/<str:username>/', views.saved_jobs, name='saved_jobs'),
+    path('remove_saved_job/<int:saved_id>/<str:username>/', views.remove_saved_job, name="remove_saved_job"),
+    path('apply_job/<int:job_id>/<str:username>/', views.apply_job, name="apply_job"),
+    path('application_history/<str:username>/', views.application_history, name='application_history'),
 ]

@@ -171,3 +171,27 @@ def saved_jobs(request, username):
     saved_entries = customer.saved_jobs.all()
     return render(request, 'delivery/saved_jobs.html',
                    {'saved_entries': saved_entries, 'username': username})
+
+def remove_saved_job(request, saved_id, username):
+    saved_job = get_object_or_404(SavedJob, id=saved_id)
+    saved_job.delete()
+    return redirect('saved_jobs', username=username)
+
+def apply_job(request, job_id, username):
+    customer = get_object_or_404(Customer, username=username)
+    job = get_object_or_404(JobNotification, id=job_id)
+
+    # Check if the job has already been applied for by the customer
+    if SavedJob.objects.filter(customer=customer, job=job).exists():
+        return HttpResponse("You have already applied for this job.")
+
+    # Create a new SavedJob entry to represent the application
+    SavedJob.objects.create(customer=customer, job=job)
+
+    return redirect('job_seeker_home', username=username)
+
+def application_history(request, username):
+    customer = get_object_or_404(Customer, username=username)
+    applied_jobs = customer.saved_jobs.all()
+    return render(request, 'delivery/applications.html',
+                  {'applied_jobs': applied_jobs, 'username': username})

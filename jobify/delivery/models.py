@@ -54,3 +54,20 @@ class SavedJob(models.Model):
 
     def __str__(self):
         return f"{self.user.username} saved {self.job.job_title}"
+
+class AppliedJob(models.Model):
+    customer = models.ForeignKey(
+        Customer,
+        on_delete=models.CASCADE,
+        related_name='applied_jobs'
+    )
+
+    job = models.ForeignKey(
+        JobNotification,
+        on_delete=models.CASCADE
+    )
+
+    applied_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} applied for {self.job.job_title}"
