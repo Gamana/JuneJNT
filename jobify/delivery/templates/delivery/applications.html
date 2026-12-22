@@ -21,7 +21,7 @@
         <div class="nav-links">
             {% if is_admin_view %}
                 <a href="{% url 'admin_home' %}" class="btn-nav">ADMIN DASHBOARD</a>
-                <a href="{% url 'show_jobs' %}" class="btn-nav">MANAGE JOBS</a>
+                <a href="{% url 'show_job' %}" class="btn-nav">MANAGE JOBS</a>
             {% else %}
                 <a href="{% url 'job_seeker_home' username %}" class="btn-nav">JOB LISTINGS</a>
                 <a href="{% url 'saved_jobs' username %}" class="btn-nav">SAVED JOBS</a>
@@ -53,11 +53,11 @@
             {% for app in applied_jobs %}
             <tr>
                 {% if is_admin_view %}
-                    <td>{{ app.applicant_name|default:app.user.username }}</td>
+                    <td>{{ app.customer.username }}</td>
                     <td>
-                        {{ app.applicant_email|default:app.user.email }}<br>
-                        {{ app.applicant_mobile|default:app.user.mobile }}<br>
-                        {{ app.applicant_address|default:app.user.address }}
+                        {{ app.customer.email }}<br>
+                        {{ app.customer.mobile }}<br>
+                        {{ app.customer.address }}
                     </td>
                 {% endif %}
                 <td>
@@ -69,9 +69,9 @@
                     {{ app.job.job_location }}
                 </td>
                 <td>{{ app.applied_at|date:"M d, Y, h:i A" }}</td>
-                <td>{{ app.status }}</td>
+                <td>{{ app.application_status }}</td>
                 <td>
-                    <a href="{% url 'job_details' app.job.id username %}" class="btn">
+                    <a href="{% url 'job_details' app.job.id app.customer.username %}" class="btn">
                         View Job
                     </a>
                 </td>

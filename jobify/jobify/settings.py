@@ -117,6 +117,12 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 
+# Chatbot model configuration
+CHATBOT_MODEL_ID = "Qwen/Qwen2.5-0.5B-Instruct"
+CHATBOT_MODEL_DEVICE = "cpu"
+CHATBOT_MAX_NEW_TOKENS = 256
+CHATBOT_TIMEOUT_SECONDS = 20
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration

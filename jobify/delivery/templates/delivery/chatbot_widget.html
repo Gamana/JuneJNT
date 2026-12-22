@@ -1,0 +1,29 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'chatbot.css' %}">
+<div
+    id="jobify-chatbot"
+    class="jobify-chatbot"
+    data-role="{{ chatbot_role }}"
+    data-username="{{ chatbot_username }}"
+>
+    <button id="jobify-chatbot-toggle" class="jobify-chatbot-toggle" type="button" aria-label="Open Jobify assistant">
+        <span aria-hidden="true">AI</span>
+    </button>
+    <section id="jobify-chatbot-window" class="jobify-chatbot-window" aria-label="Jobify AI assistant" hidden>
+        <header class="jobify-chatbot-header">
+            <div>
+                <strong>Jobify Assistant</strong>
+                <small id="jobify-chatbot-role-label"></small>
+            </div>
+            <button id="jobify-chatbot-clear" type="button" aria-label="Clear chat">Clear</button>
+            <button id="jobify-chatbot-close" type="button" aria-label="Close chat">&times;</button>
+        </header>
+        <div id="jobify-chatbot-messages" class="jobify-chatbot-messages" aria-live="polite"></div>
+        <div id="jobify-chatbot-suggestions" class="jobify-chatbot-suggestions"></div>
+        <form id="jobify-chatbot-form" class="jobify-chatbot-form">
+            <textarea id="jobify-chatbot-input" rows="1" maxlength="500" placeholder="Ask Jobify..." aria-label="Chat message"></textarea>
+            <button type="submit">Send</button>
+        </form>
+    </section>
+</div>
+<script src="{% static 'chatbot.js' %}" defer></script>

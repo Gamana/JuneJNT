@@ -18,9 +18,10 @@
     </div>
     <a href="{% url 'open_add_job' %}">Post a new job</a> <br><br>
     <a href="{% url 'show_job' %}">Manage posted jobs</a> <br><br>
-    <a href="#">View candidate applications</a> <br><br>
+    <a href="{% url 'show_applications' %}">View candidate applications</a> <br><br>
     <br>
     <br>
     <a href="{% url 'signout' %}">Logout</a>
+    {% include "delivery/chatbot_widget.html" %}
 </body>
 </html>

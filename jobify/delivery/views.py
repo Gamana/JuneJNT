@@ -1,6 +1,78 @@
+import logging
+from urllib.parse import urlsplit
+
+import requests
+from django.core.cache import cache
 from django.http import HttpResponse  # pyright: ignore[reportMissingModuleSource]
 from django.shortcuts import get_object_or_404, redirect, render
-from .models import Customer, JobNotification, SavedJob
+from .models import AppliedJob, Customer, JobNotification, SavedJob
+
+ARBEITNOW_API_URL = 'https://www.arbeitnow.com/api/job-board-api'
+ARBEITNOW_CACHE_KEY = 'arbeitnow_jobs_page_1'
+logger = logging.getLogger(__name__)
+
+class ArbeitnowAPIError(Exception):
+    pass
+
+def get_arbeitnow_jobs():
+    """Fetch and cache one page of public job listings."""
+    cached_jobs = cache.get(ARBEITNOW_CACHE_KEY)
+    if cached_jobs is not None:
+        return cached_jobs
+    try:
+        response = requests.get(ARBEITNOW_API_URL, params={'page': 1}, timeout=5)
+        response.raise_for_status()
+        payload = response.json()
+    except (requests.RequestException, ValueError) as exc:
+        logger.exception("Unable to fetch jobs from Arbeitnow")
+        raise ArbeitnowAPIError(
+            "Unable to load jobs from Arbeitnow right now."
+        ) from exc
+    if not isinstance(payload, dict) or not isinstance(payload.get('data'), list):
+        logger.error("Arbeitnow returned an unexpected response format")
+        raise ArbeitnowAPIError("Arbeitnow returned an unexpected response.")
+    jobs = payload['data']
+    if not all(isinstance(job, dict) for job in jobs):
+        logger.error("Arbeitnow returned a job with an unexpected format")
+        raise ArbeitnowAPIError("Arbeitnow returned an unexpected response.")
+
+    cache.set(ARBEITNOW_CACHE_KEY, jobs, 900)
+    return jobs
+
+
+def _jobseeker_home(request, username):
+    try:
+        jobs = get_arbeitnow_jobs()
+        arbeitnow_error = ""
+    except ArbeitnowAPIError as exc:
+        jobs = []
+        arbeitnow_error = str(exc)
+
+    arbeitnow_jobs = []
+    for job in jobs:
+        job = job.copy()
+        apply_url = job.get("url", "")
+        if not isinstance(apply_url, str):
+            apply_url = ""
+        try:
+            parsed_url = urlsplit(apply_url)
+        except ValueError:
+            apply_url = ""
+        else:
+            if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
+                apply_url = ""
+        job["url"] = apply_url
+        arbeitnow_jobs.append(job)
+
+    return render(request, 'delivery/jobseeker_home.html', {
+        "job": JobNotification.objects.all(),
+        "username": username,
+        "chatbot_role": "USER",
+        "chatbot_username": username,
+        "arbeitnow_jobs": arbeitnow_jobs,
+        "arbeitnow_error": arbeitnow_error,
+    })
+
 
 # Create your views here.
 def index(request):
@@ -34,20 +106,28 @@ def open_signin(request):
 
 def signin(request):
     if request.method == 'POST':
-            username = request.POST.get('username')
-            password = request.POST.get('password')
-            try:
-                Customer.objects.get(username = username, password = password)
-                if username.lower() == 'admin':
-                    # return HttpResponse("ADMIN LOGIN sUCCESSFUL")
-                    return render(request, 'delivery/admin_home.html')
-                else:
-                    # return HttpResponse("Job Seeker LOgin SUCCESSFUL")
-                    job = JobNotification.objects.all()
-                    return render(request, 'delivery/jobseeker_home.html',{"job": job, "username": username})
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        try:
+            customer = Customer.objects.get(
+                username=username,
+                password=password,
+            )
+        except Customer.DoesNotExist:
+            return HttpResponse("Please signup before signin")
 
-            except Customer.DoesNotExist:
-                return HttpResponse("Please signup before signin")
+        request.session.cycle_key()
+        request.session["customer_id"] = customer.id
+        request.session["username"] = customer.username
+        if username.lower() == 'admin':
+            request.session["role"] = "ADMIN"
+            return render(request, 'delivery/admin_home.html', {
+                "chatbot_role": "ADMIN",
+                "chatbot_username": customer.username,
+            })
+
+        request.session["role"] = "USER"
+        return _jobseeker_home(request, username)
 
 def signout(request):
     request.session.flush()
@@ -94,7 +174,10 @@ def add_job(request):
     return render(request, 'delivery/admin_home.html')
 
 def admin_home(request):
-    return render(request, 'delivery/admin_home.html')
+    return render(request, 'delivery/admin_home.html', {
+        "chatbot_role": "ADMIN",
+        "chatbot_username": request.session.get("username", "admin"),
+    })
 
 def show_job(request):
     jobs = JobNotification.objects.all()
@@ -143,8 +226,7 @@ def delete_job(request, job_id):
         return HttpResponse("Job not found.")
 
 def job_seeker_home(request, username):
-    job = JobNotification.objects.all()
-    return render(request, 'delivery/jobseeker_home.html', {"job": job, "username": username})
+    return _jobseeker_home(request, username)
 
 def job_details(request, job_id, username):
     job = get_object_or_404(JobNotification, id=job_id)
@@ -181,17 +263,33 @@ def apply_job(request, job_id, username):
     customer = get_object_or_404(Customer, username=username)
     job = get_object_or_404(JobNotification, id=job_id)
 
-    # Check if the job has already been applied for by the customer
-    if SavedJob.objects.filter(customer=customer, job=job).exists():
+    if AppliedJob.objects.filter(customer=customer, job=job).exists():
         return HttpResponse("You have already applied for this job.")
 
-    # Create a new SavedJob entry to represent the application
-    SavedJob.objects.create(customer=customer, job=job)
+    AppliedJob.objects.create(customer=customer, job=job)
 
     return redirect('job_seeker_home', username=username)
 
 def application_history(request, username):
     customer = get_object_or_404(Customer, username=username)
-    applied_jobs = customer.saved_jobs.all()
+    applied_jobs = customer.applied_jobs.select_related('customer', 'job')
     return render(request, 'delivery/applications.html',
                   {'applied_jobs': applied_jobs, 'username': username})
+
+def show_applications(request):
+    applied_jobs = AppliedJob.objects.select_related('customer', 'job').order_by('-applied_at')
+    return render(request, 'delivery/applications.html', {
+        'applied_jobs': applied_jobs,
+        'is_admin_view': True,
+    })
+
+def show_application(request, application_id, username):
+    application = get_object_or_404(
+        AppliedJob.objects.select_related('customer', 'job'),
+        id=application_id,
+        customer__username=username,
+    )
+    return render(request, 'delivery/applications.html', {
+        'applied_jobs': [application],
+        'username': username,
+    })

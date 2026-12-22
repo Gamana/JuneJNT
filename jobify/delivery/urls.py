@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from .chatbot import views as chatbot_views
 
 urlpatterns = [
     path('', views.index),
@@ -26,4 +27,9 @@ urlpatterns = [
     path('remove_saved_job/<int:saved_id>/<str:username>/', views.remove_saved_job, name="remove_saved_job"),
     path('apply_job/<int:job_id>/<str:username>/', views.apply_job, name="apply_job"),
     path('application_history/<str:username>/', views.application_history, name='application_history'),
+    path('show_applications', views.show_applications, name='show_applications'),
+    path('show_application/<int:application_id>/<str:username>/', views.show_application, name="show_application"),
+
+    path('api/chatbot/message', chatbot_views.chatbot_message, name="chatbot_message"),
+    path('api/chatbot/clear', chatbot_views.chatbot_clear, name="chatbot_clear"),
 ]

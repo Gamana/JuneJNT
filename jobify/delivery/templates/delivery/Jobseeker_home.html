@@ -140,5 +140,64 @@
     </table>
         </form>
     </div>
+
+    <div class="search-filter-card">
+        <h3>More Jobs from Arbeitnow ({{ arbeitnow_jobs|length }})</h3>
+        <p>Job listings provided by <a href="https://arbeitnow.com" target="_blank" rel="noopener noreferrer">Arbeitnow</a>.</p>
+        {% if arbeitnow_error %}
+            <p role="alert">{{ arbeitnow_error }}</p>
+        {% endif %}
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Job Title & Company</th>
+                    <th>Location</th>
+                    <th>Type & Remote</th>
+                    <th>Tags</th>
+                    <th>Apply</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for arbeitnow_job in arbeitnow_jobs %}
+                    <tr>
+                        <td>
+                            <strong>{{ arbeitnow_job.title }}</strong><br>
+                            <span>{{ arbeitnow_job.company_name }}</span>
+                        </td>
+                        <td>{{ arbeitnow_job.location|default:"Not specified" }}</td>
+                        <td>
+                            {{ arbeitnow_job.job_types|join:", "|default:"Not specified" }}
+                            {% if arbeitnow_job.remote %}<br><span class="badge badge-active">Remote</span>{% endif %}
+                        </td>
+                        <td>{{ arbeitnow_job.tags|join:", "|default:"Not specified" }}</td>
+                        <td>
+                            {% if arbeitnow_job.url %}
+                                <a href="{{ arbeitnow_job.url }}" target="_blank" rel="noopener noreferrer">View and apply</a>
+                            {% else %}
+                                Apply link unavailable
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    {% if not arbeitnow_error %}
+                        <tr>
+                            <td colspan="5">No external jobs are currently available.</td>
+                        </tr>
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+        <div style="display: flex; justify-content: space-between; margin-top: 16px;">
+            {% if arbeitnow_previous_page %}
+                <a class="btn" href="?arbeitnow_page={{ arbeitnow_previous_page }}">Previous jobs</a>
+            {% else %}
+                <span></span>
+            {% endif %}
+            {% if arbeitnow_next_page %}
+                <a class="btn" href="?arbeitnow_page={{ arbeitnow_next_page }}">More jobs</a>
+            {% endif %}
+        </div>
+    </div>
+    {% include "delivery/chatbot_widget.html" %}
 </body>
 </html>

@@ -1,0 +1,8 @@
+Django==6.0.3
+streamlit>=1.68,<2
+requests>=2.31,<3
+
+# Test cases
+# index.html - 1. Jobify heading is displayed correctly
+# index.html - 2. Welcome message is displayed correctly
+# index.html - 3. Links to signup and signin pages are displayed correctly
